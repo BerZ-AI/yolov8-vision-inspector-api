@@ -1,14 +1,14 @@
 # YOLOv8 Vision Inspector API
 
-A production-ready Computer Vision REST microservice built with **FastAPI** and **Ultralytics YOLOv8** for automated object inspection and bounding-box detection. Designed with clean dependency injection, strict Pydantic v2 schemas, Docker containerization, and a deterministic CPU/CI-friendly mock backend fallback when GPU weights or `ultralytics` are unavailable.
+A FastAPI service wrapping Ultralytics YOLOv8 for image object detection over HTTP. It validates uploads with Pydantic v2, ships with a Dockerfile, and drops to a deterministic mock detector when `ultralytics` or GPU weights are absent so tests stay fast on CPU.
 
 ## Features
 
 - **RESTful Inference API**: `POST /detect` accepts image uploads (PNG, JPEG, WebP) and returns structured JSON detections (`class_id`, `class_name`, `confidence`, `bbox` in `xyxy` pixel coordinates) plus inference latency and image metadata.
 - **Health & Readiness**: `GET /health` reports service status, active inference backend (`yolov8` or `mock`), loaded model name, and `ultralytics` availability.
-- **Configurable Backend (`auto` | `yolo` | `mock`)**: Automatically uses `YOLOv8n` when `ultralytics` is installed, or falls back cleanly to a deterministic, image-aware mock detector for lightweight CPU-only CI pipelines.
+- **Configurable Backend (`auto` | `yolo` | `mock`)**: Automatically uses `YOLOv8n` when `ultralytics` is installed, or falls back to a deterministic mock detector for lightweight CPU-only CI pipelines.
 - **Input Validation & Safety**: Enforces upload size limits (`413`), rejects empty or corrupted images (`400`), and validates `conf` / `iou` thresholds (`0.0`–`1.0`).
-- **Container-Ready**: Multi-layer `Dockerfile` with `HEALTHCHECK` and non-root execution.
+- **Dockerized**: Multi-layer `Dockerfile` with `HEALTHCHECK` and non-root execution.
 
 ## Architecture
 
@@ -146,7 +146,7 @@ Example response:
 
 ## Testing
 
-The test suite uses `FastAPI TestClient` and generates PNG images in memory with **Pillow** and **NumPy**—no external image fixtures or GPU required:
+The test suite uses `FastAPI TestClient` and generates PNG images in memory with **Pillow** and **NumPy** - no external image fixtures or GPU required:
 
 ```bash
 pytest -v
